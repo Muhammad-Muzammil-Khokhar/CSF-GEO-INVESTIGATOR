@@ -1,0 +1,2555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSF-GEO-INVESTIGATOR // CYBER SQUAD FORGE</title>
+    <style>
+        :root {
+            --bg-void: #030711;
+            --bg-obsidian: #070d1b;
+            --bg-panel: rgba(9, 17, 34, 0.88);
+            --bg-card: rgba(13, 24, 46, 0.78);
+            --bg-input: rgba(4, 10, 22, 0.94);
+            --cyan-neon: #00f3ff;
+            --cyan-bright: #38bdf8;
+            --cyan-dim: rgba(0, 243, 255, 0.14);
+            --cyan-border: rgba(0, 243, 255, 0.28);
+            --cyan-glow: 0 0 18px rgba(0, 243, 255, 0.24);
+            --emerald-neon: #10b981;
+            --emerald-dim: rgba(16, 185, 129, 0.15);
+            --amber-neon: #f59e0b;
+            --amber-dim: rgba(245, 158, 11, 0.15);
+            --rose-neon: #f43f5e;
+            --rose-dim: rgba(244, 63, 94, 0.15);
+            --text-primary: #e6f4ff;
+            --text-secondary: #8eaac9;
+            --text-muted: #526e8e;
+            --font-sans: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            --font-mono: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', Consolas, 'Courier New', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-void);
+            background-image:
+                radial-gradient(circle at 50% -10%, rgba(0, 243, 255, 0.11) 0%, transparent 58%),
+                linear-gradient(rgba(0, 243, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 243, 255, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 36px 36px, 36px 36px;
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Subtle HUD Scanline Overlay */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 3px,
+                rgba(0, 243, 255, 0.015) 4px
+            );
+            pointer-events: none;
+            z-index: 99;
+        }
+
+        /* Custom Scrollbars */
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #040915; }
+        ::-webkit-scrollbar-thumb { background: rgba(0, 243, 255, 0.28); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(0, 243, 255, 0.5); }
+
+        .mono { font-family: var(--font-mono); }
+        .hidden { display: none !important; }
+
+        /* Top JARVIS Command Header */
+        .hud-header {
+            position: sticky;
+            top: 0;
+            z-index: 45;
+            background: rgba(4, 10, 22, 0.94);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--cyan-border);
+            box-shadow: 0 6px 28px rgba(0, 0, 0, 0.75), 0 1px 0 rgba(0, 243, 255, 0.14);
+            padding: 12px 22px;
+        }
+
+        .header-inner {
+            max-width: 1620px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .brand-zone {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        /* Cyber Squad Forge Arc Emblem */
+        .csf-core-ring {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            border: 1.5px solid var(--cyan-neon);
+            background: radial-gradient(circle, rgba(0, 243, 255, 0.24) 0%, rgba(4, 12, 28, 0.95) 75%);
+            box-shadow: 0 0 18px rgba(0, 243, 255, 0.35), inset 0 0 12px rgba(0, 243, 255, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .csf-core-ring svg {
+            color: var(--cyan-neon);
+            filter: drop-shadow(0 0 6px rgba(0, 243, 255, 0.7));
+            animation: pulseShield 3s infinite ease-in-out;
+        }
+
+        @keyframes pulseShield {
+            0%, 100% { transform: scale(0.95); opacity: 0.88; }
+            50% { transform: scale(1.05); opacity: 1; }
+        }
+
+        .brand-title-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 9px;
+        }
+
+        .system-name {
+            font-family: var(--font-mono);
+            font-size: 1.12rem;
+            font-weight: 800;
+            letter-spacing: 0.09em;
+            color: var(--cyan-neon);
+            text-shadow: 0 0 12px rgba(0, 243, 255, 0.45);
+        }
+
+        .division-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 9px;
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            background: rgba(0, 243, 255, 0.12);
+            border: 1px solid rgba(0, 243, 255, 0.38);
+            color: #bae6fd;
+            text-transform: uppercase;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 9px;
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            border: 1px solid var(--cyan-border);
+            background: rgba(7, 15, 30, 0.9);
+            color: var(--text-secondary);
+        }
+
+        .status-pill.dirty {
+            border-color: rgba(245, 158, 11, 0.55);
+            background: var(--amber-dim);
+            color: #fbbf24;
+            animation: pulseWarn 1.8s infinite;
+        }
+
+        @keyframes pulseWarn {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.62; }
+        }
+
+        .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--text-muted);
+        }
+        .dot.online { background: var(--emerald-neon); box-shadow: 0 0 8px var(--emerald-neon); }
+        .dot.fallback { background: var(--amber-neon); box-shadow: 0 0 8px var(--amber-neon); }
+
+        .dev-subline {
+            font-family: var(--font-mono);
+            font-size: 0.71rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dev-subline strong {
+            color: var(--cyan-bright);
+            font-weight: 600;
+        }
+
+        /* Tactical Action Buttons */
+        .action-cluster {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn-tactical {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 8px 14px;
+            border-radius: 5px;
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            cursor: pointer;
+            border: 1px solid var(--cyan-border);
+            background: rgba(10, 21, 42, 0.88);
+            color: var(--text-primary);
+            transition: all 0.16s ease;
+            user-select: none;
+        }
+
+        .btn-tactical:hover:not(:disabled) {
+            border-color: var(--cyan-neon);
+            background: rgba(0, 243, 255, 0.14);
+            box-shadow: var(--cyan-glow);
+            color: #ffffff;
+        }
+
+        .btn-tactical:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .btn-tactical.primary {
+            background: linear-gradient(135deg, rgba(0, 243, 255, 0.2), rgba(2, 132, 199, 0.35));
+            border-color: var(--cyan-neon);
+            color: var(--cyan-neon);
+            box-shadow: 0 0 14px rgba(0, 243, 255, 0.16);
+        }
+
+        .btn-tactical.primary:hover:not(:disabled) {
+            background: var(--cyan-neon);
+            color: #030711;
+            box-shadow: 0 0 22px rgba(0, 243, 255, 0.55);
+        }
+
+        .btn-tactical.save-btn {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(5, 150, 105, 0.38));
+            border-color: var(--emerald-neon);
+            color: #34d399;
+        }
+
+        .btn-tactical.save-btn:hover:not(:disabled) {
+            background: var(--emerald-neon);
+            color: #030711;
+            box-shadow: 0 0 22px rgba(16, 185, 129, 0.52);
+        }
+
+        .btn-tactical.danger {
+            border-color: rgba(244, 63, 94, 0.42);
+            color: #fb7185;
+            background: rgba(244, 63, 94, 0.08);
+        }
+
+        .btn-tactical.danger:hover:not(:disabled) {
+            background: var(--rose-neon);
+            color: #fff;
+            border-color: var(--rose-neon);
+        }
+
+        .btn-sm {
+            padding: 5px 9px;
+            font-size: 0.68rem;
+        }
+
+        /* Main Workspace Container */
+        .workspace-shell {
+            flex: 1;
+            max-width: 1620px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 18px 22px 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* HUD Corner-Bracket Panel */
+        .hud-frame {
+            position: relative;
+            background: var(--bg-panel);
+            border: 1px solid var(--cyan-border);
+            border-radius: 7px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.62);
+            backdrop-filter: blur(10px);
+        }
+
+        .hud-frame::before, .hud-frame::after {
+            content: '';
+            position: absolute;
+            width: 13px;
+            height: 13px;
+            border-color: var(--cyan-neon);
+            border-style: solid;
+            pointer-events: none;
+        }
+
+        .hud-frame::before {
+            top: -1px; left: -1px;
+            border-width: 2px 0 0 2px;
+            border-top-left-radius: 7px;
+        }
+
+        .hud-frame::after {
+            bottom: -1px; right: -1px;
+            border-width: 0 2px 2px 0;
+            border-bottom-right-radius: 7px;
+        }
+
+        /* Welcome / Ingestion Portal */
+        .ingestion-stage {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 0;
+        }
+
+        .portal-card {
+            max-width: 780px;
+            width: 100%;
+            padding: 40px 32px;
+            text-align: center;
+            border: 1px dashed rgba(0, 243, 255, 0.48);
+            cursor: pointer;
+            transition: all 0.22s ease;
+        }
+
+        .portal-card:hover {
+            border-color: var(--cyan-neon);
+            box-shadow: 0 0 34px rgba(0, 243, 255, 0.16);
+            transform: translateY(-2px);
+        }
+
+        .radar-emblem {
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 18px;
+            border-radius: 50%;
+            border: 1.5px solid var(--cyan-neon);
+            background: radial-gradient(circle, rgba(0, 243, 255, 0.2) 0%, transparent 72%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--cyan-neon);
+            box-shadow: var(--cyan-glow);
+        }
+
+        .spec-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 12px;
+            margin-top: 28px;
+            text-align: left;
+        }
+
+        .spec-box {
+            background: rgba(5, 11, 24, 0.85);
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            border-radius: 6px;
+            padding: 13px;
+            font-size: 0.76rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .spec-box strong {
+            display: block;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--cyan-neon);
+            margin-bottom: 4px;
+            letter-spacing: 0.04em;
+        }
+
+        /* Quick Stats HUD Bar */
+        .stats-hud-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+        }
+
+        .stat-module {
+            background: var(--bg-panel);
+            border: 1px solid var(--cyan-border);
+            border-radius: 7px;
+            padding: 13px 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-module::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--cyan-neon), transparent);
+            opacity: 0.65;
+        }
+
+        .stat-label {
+            font-family: var(--font-mono);
+            font-size: 0.67rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+        }
+
+        .stat-val {
+            font-family: var(--font-mono);
+            font-size: 1.28rem;
+            font-weight: 800;
+            color: var(--cyan-neon);
+            margin: 3px 0;
+        }
+
+        .stat-meta {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            color: var(--text-muted);
+        }
+
+        /* Filter & Mode Control Deck */
+        .control-bar {
+            padding: 12px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .mode-switch {
+            display: inline-flex;
+            background: rgba(3, 8, 18, 0.94);
+            border: 1px solid var(--cyan-border);
+            border-radius: 5px;
+            padding: 3px;
+        }
+
+        .mode-tab {
+            padding: 6px 14px;
+            border: none;
+            border-radius: 4px;
+            background: transparent;
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.15s ease;
+        }
+
+        .mode-tab.active {
+            background: rgba(0, 243, 255, 0.18);
+            color: var(--cyan-neon);
+            box-shadow: inset 0 0 8px rgba(0, 243, 255, 0.25);
+        }
+
+        .filter-inputs {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            justify-content: flex-end;
+        }
+
+        .hud-field {
+            background: var(--bg-input);
+            border: 1px solid var(--cyan-border);
+            border-radius: 5px;
+            padding: 7px 11px;
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .hud-field:focus {
+            border-color: var(--cyan-neon);
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.24);
+        }
+
+        .search-field {
+            min-width: 240px;
+            flex: 1;
+            max-width: 390px;
+        }
+
+        /* Tactical Location & Geolocation Matrix Table */
+        .matrix-scroll {
+            overflow-x: auto;
+            max-height: 66vh;
+        }
+
+        table.forensic-matrix {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        table.forensic-matrix thead {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: #060f20;
+            border-bottom: 1.5px solid var(--cyan-neon);
+            box-shadow: 0 3px 14px rgba(0, 0, 0, 0.75);
+        }
+
+        table.forensic-matrix th {
+            padding: 12px 12px;
+            font-family: var(--font-mono);
+            font-size: 0.69rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: var(--cyan-neon);
+            white-space: nowrap;
+        }
+
+        table.forensic-matrix tbody tr {
+            border-bottom: 1px solid rgba(0, 243, 255, 0.11);
+            transition: background 0.14s ease;
+        }
+
+        table.forensic-matrix tbody tr:hover {
+            background: rgba(0, 243, 255, 0.055);
+        }
+
+        table.forensic-matrix td {
+            padding: 10px 12px;
+            vertical-align: top;
+            font-size: 0.8rem;
+        }
+
+        .node-badge {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 3px;
+            font-family: var(--font-mono);
+            font-size: 0.63rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .node-visit {
+            background: rgba(0, 243, 255, 0.14);
+            border: 1px solid rgba(0, 243, 255, 0.36);
+            color: var(--cyan-neon);
+        }
+
+        .node-activity {
+            background: rgba(245, 158, 11, 0.14);
+            border: 1px solid rgba(245, 158, 11, 0.36);
+            color: #fbbf24;
+        }
+
+        .time-cell {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .duration-chip {
+            display: inline-block;
+            width: fit-content;
+            padding: 1px 7px;
+            border-radius: 3px;
+            background: rgba(0, 243, 255, 0.12);
+            border: 1px solid rgba(0, 243, 255, 0.25);
+            color: var(--cyan-neon);
+            font-weight: 700;
+            font-size: 0.68rem;
+            margin-top: 2px;
+        }
+
+        .inline-editor {
+            width: 100%;
+            background: rgba(4, 10, 22, 0.68);
+            border: 1px solid transparent;
+            border-radius: 4px;
+            padding: 6px 8px;
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 0.81rem;
+            transition: all 0.14s ease;
+        }
+
+        .inline-editor:hover {
+            border-color: rgba(0, 243, 255, 0.3);
+            background: rgba(4, 10, 22, 0.94);
+        }
+
+        .inline-editor:focus {
+            outline: none;
+            border-color: var(--cyan-neon);
+            background: #020611;
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.22);
+        }
+
+        .inline-editor.place-name {
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .inline-editor.missing {
+            border-color: rgba(245, 158, 11, 0.34);
+        }
+
+        .micro-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 5px;
+        }
+
+        .pin-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-size: 0.66rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            background: rgba(0, 243, 255, 0.08);
+            color: var(--cyan-neon);
+            transition: all 0.14s;
+        }
+
+        .pin-link:hover {
+            background: var(--cyan-neon);
+            color: #030711;
+        }
+
+        .pin-link.resolve-btn {
+            border-color: rgba(16, 185, 129, 0.42);
+            background: rgba(16, 185, 129, 0.12);
+            color: #34d399;
+        }
+
+        .pin-link.resolve-btn:hover {
+            background: var(--emerald-neon);
+            color: #030711;
+        }
+
+        .meta-stack {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--cyan-bright);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .meta-tag {
+            display: inline-block;
+            width: fit-content;
+            padding: 1px 6px;
+            border-radius: 3px;
+            background: rgba(148, 163, 184, 0.12);
+            color: #cbd5e1;
+            font-size: 0.65rem;
+        }
+
+        .row-btn-group {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 5px;
+        }
+
+        /* Raw JSON Inspector */
+        .raw-inspector-area {
+            width: 100%;
+            height: 570px;
+            background: #020611;
+            color: #7dd3fc;
+            border: none;
+            padding: 16px;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            line-height: 1.55;
+            resize: vertical;
+            outline: none;
+        }
+
+        /* Modal System */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 70;
+            background: rgba(2, 6, 15, 0.85);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-dialog {
+            width: 100%;
+            max-width: 650px;
+            max-height: 92vh;
+            overflow-y: auto;
+            background: #060f20;
+            border: 1px solid var(--cyan-neon);
+            border-radius: 8px;
+            box-shadow: 0 0 42px rgba(0, 243, 255, 0.25);
+        }
+
+        .modal-top {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--cyan-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-content {
+            padding: 18px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .grid-two {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 620px) {
+            .grid-two { grid-template-columns: 1fr; }
+        }
+
+        .input-label {
+            display: block;
+            font-family: var(--font-mono);
+            font-size: 0.69rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--cyan-bright);
+            margin-bottom: 5px;
+        }
+
+        /* Cyber Squad Forge — Contact to Admin Footer */
+        .csf-footer {
+            margin-top: auto;
+            background: rgba(4, 9, 20, 0.96);
+            border-top: 1px solid var(--cyan-border);
+            box-shadow: 0 -4px 26px rgba(0, 0, 0, 0.75);
+            padding: 24px 22px;
+        }
+
+        .footer-inner {
+            max-width: 1620px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.3fr 1.2fr 1fr;
+            gap: 22px;
+            align-items: start;
+        }
+
+        @media (max-width: 960px) {
+            .footer-inner { grid-template-columns: 1fr; }
+        }
+
+        .footer-heading {
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            color: var(--cyan-neon);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .footer-text {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            line-height: 1.55;
+        }
+
+        .admin-contact-card {
+            background: rgba(9, 18, 36, 0.85);
+            border: 1px solid rgba(0, 243, 255, 0.25);
+            border-radius: 6px;
+            padding: 13px 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+        }
+
+        .admin-contact-card div span {
+            color: var(--text-muted);
+        }
+
+        .admin-contact-card div strong {
+            color: var(--text-primary);
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            bottom: 22px;
+            right: 22px;
+            z-index: 90;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-width: 400px;
+            pointer-events: none;
+        }
+
+        .toast-msg {
+            pointer-events: auto;
+            background: rgba(6, 15, 32, 0.97);
+            border: 1px solid var(--cyan-neon);
+            border-left: 4px solid var(--cyan-neon);
+            color: var(--text-primary);
+            padding: 11px 15px;
+            border-radius: 5px;
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.8);
+            animation: toastSlide 0.2s ease;
+        }
+
+        .toast-msg.success { border-color: var(--emerald-neon); border-left-color: var(--emerald-neon); color: #a7f3d0; }
+        .toast-msg.warning { border-color: var(--amber-neon); border-left-color: var(--amber-neon); color: #fde68a; }
+        .toast-msg.error { border-color: var(--rose-neon); border-left-color: var(--rose-neon); color: #fecdd3; }
+
+        @keyframes toastSlide {
+            from { transform: translateX(18px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- JARVIS Tactical Header -->
+    <header class="hud-header">
+        <div class="header-inner">
+            <div class="brand-zone">
+                <div class="csf-core-ring" title="CYBER SQUAD FORGE — Forensics Core">
+                    <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L4 5.5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5.5L12 2z"/>
+                        <circle cx="12" cy="11" r="2.6"/>
+                        <path stroke-linecap="round" d="M12 6.5v1.5M12 14v1.5M7.5 11H9M15 11h1.5"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="brand-title-row">
+                        <span class="system-name">CSF-GEO-INVESTIGATOR</span>
+                        <span class="division-badge">CYBER SQUAD FORGE // CYBERSECURITY & DIGITAL FORENSICS DIVISION</span>
+                        <span id="fileBadge" class="status-pill">
+                            <span id="statusDot" class="dot"></span>
+                            <span id="fileLabel">TARGET: STANDBY</span>
+                        </span>
+                        <span id="dirtyBadge" class="status-pill dirty hidden">UNSAVED MODIFICATIONS</span>
+                    </div>
+                    <div class="dev-subline">
+                        <span>Engineered by <strong>Engineer Muhammad Muzammil</strong></span>
+                        <span>•</span>
+                        <span id="writeStatusText">DIRECT IN-PLACE OVERWRITE PROTOCOL READY FOR MY TREVAL/TIMELINE.JSON</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-cluster">
+                <button id="undoBtn" class="btn-tactical btn-sm" disabled title="Undo (Ctrl+Z)">↶ Undo</button>
+                <button id="redoBtn" class="btn-tactical btn-sm" disabled title="Redo (Ctrl+Y)">↷ Redo</button>
+
+                <button id="addNodeBtn" class="btn-tactical primary" disabled>
+                    <span>+ ADD NEW LOCATION NODE</span>
+                </button>
+
+                <button id="openTimelineBtn" class="btn-tactical">
+                    <span>[ Open timeline.json ]</span>
+                </button>
+
+                <button id="saveChangesBtn" class="btn-tactical save-btn" disabled title="Overwrite original timeline.json directly (Ctrl+S)">
+                    <span id="saveBtnText">Save Changes</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Fallback File Input -->
+    <input type="file" id="fallbackInput" accept=".json,application/json" class="hidden">
+
+    <!-- Toast Rack -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Main Forensics Workspace -->
+    <main class="workspace-shell">
+
+        <!-- Stage 1: Initial File Ingestion Portal -->
+        <section id="ingestionStage" class="ingestion-stage">
+            <div id="dropZone" class="hud-frame portal-card">
+                <div class="radar-emblem">
+                    <svg width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 21c-4.97-4.97-8-8.58-8-12a8 8 0 1116 0c0 3.42-3.03 7.03-8 12z"/>
+                        <circle cx="12" cy="9" r="3"/>
+                    </svg>
+                </div>
+                <div class="mono" style="font-size: 0.72rem; color: var(--cyan-bright); letter-spacing: 0.1em; margin-bottom: 6px;">
+                    CYBER SQUAD FORGE // GEOLOCATION EVIDENCE SUITE
+                </div>
+                <h1 class="mono" style="font-size: 1.4rem; color: var(--cyan-neon); letter-spacing: 0.06em; margin-bottom: 12px;">
+                    MOUNT TIMELINE.JSON EVIDENCE FILE
+                </h1>
+                <p style="color: var(--text-secondary); font-size: 0.88rem; max-width: 600px; margin: 0 auto 24px; line-height: 1.6;">
+                    Select <strong style="color: #fff;">timeline.json</strong> inside your <strong style="color: var(--cyan-neon);">My Treval</strong> folder. <strong style="color: #fff;">CSF-GEO-INVESTIGATOR</strong> binds directly to the file handle so all edits and newly injected nodes overwrite the <strong style="color: #34d399;">exact original file</strong> in-place with zero duplicate files or formatting artifacts.
+                </p>
+
+                <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px;">
+                    <button type="button" id="heroMountBtn" class="btn-tactical primary" style="padding: 12px 24px; font-size: 0.8rem;">
+                        Mount & Open timeline.json
+                    </button>
+                    <button type="button" id="demoMountBtn" class="btn-tactical" style="padding: 12px 18px; font-size: 0.8rem;">
+                        Load Forensic Sample Data
+                    </button>
+                </div>
+
+                <div class="spec-grid">
+                    <div class="spec-box">
+                        <strong>01 // IN-PLACE OVERWRITE ENGINE</strong>
+                        Overwrites the exact linked <code>timeline.json</code> directly on disk without creating <code>timeline (1).json</code>.
+                    </div>
+                    <div class="spec-box">
+                        <strong>02 // TACTICAL GEOLOCATION MATRIX</strong>
+                        Lists every location, Google Maps street address, place name, arrival/departure timestamps, and stay duration.
+                    </div>
+                    <div class="spec-box">
+                        <strong>03 // STEALTH FORMAT PRESERVATION</strong>
+                        Locks original indentation, key order, and line endings so exported JSON looks completely native and unedited.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stage 2: Active Investigation Dashboard -->
+        <section id="investigationStage" class="hidden" style="display: flex; flex-direction: column; gap: 14px;">
+
+            <!-- Quick Stats HUD Bar -->
+            <div class="stats-hud-bar">
+                <div class="stat-module">
+                    <div class="stat-label">Total Locations / Nodes</div>
+                    <div id="statTotalNodes" class="stat-val">0</div>
+                    <div id="statSchemaLabel" class="stat-meta">SCHEMA: ANALYZING...</div>
+                </div>
+                <div class="stat-module">
+                    <div class="stat-label">Unique Places Identified</div>
+                    <div id="statUniquePlaces" class="stat-val">0</div>
+                    <div id="statBreakdown" class="stat-meta">0 VISITS // 0 TRANSIT SEGMENTS</div>
+                </div>
+                <div class="stat-module">
+                    <div class="stat-label">Investigation Date Span</div>
+                    <div id="statDateSpan" class="stat-val" style="font-size: 0.96rem; padding-top: 5px;">—</div>
+                    <div id="statFormatLock" class="stat-meta">FORMAT LOCK: —</div>
+                </div>
+                <div class="stat-module">
+                    <div class="stat-label">File Sync & Integrity Status</div>
+                    <div id="statSyncStatus" class="stat-val" style="font-size: 0.98rem; padding-top: 5px; color: #34d399;">DIRECT DISK LINK</div>
+                    <div id="statUnresolvedCount" class="stat-meta">0 MISSING GOOGLE MAPS ADDRESSES</div>
+                </div>
+            </div>
+
+            <!-- Control & Filter Bar -->
+            <div class="hud-frame control-bar">
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <div class="mode-switch">
+                        <button id="tabMatrixBtn" class="mode-tab active">Tactical Location Matrix</button>
+                        <button id="tabRawJsonBtn" class="mode-tab">Raw JSON Inspector</button>
+                    </div>
+
+                    <button id="autoResolveAllBtn" class="btn-tactical btn-sm" title="Resolve missing Google Maps addresses & place names from coordinates">
+                        <span>⚡ Auto-Resolve Missing Addresses</span>
+                    </button>
+                </div>
+
+                <div id="matrixFilterGroup" class="filter-inputs">
+                    <input type="text" id="searchFilter" class="hud-field search-field" placeholder="Search Google Maps name, address, coords, or Place ID...">
+                    <input type="date" id="startDateFilter" class="hud-field" title="From Date">
+                    <input type="date" id="endDateFilter" class="hud-field" title="To Date">
+                    <select id="nodeTypeFilter" class="hud-field">
+                        <option value="all">ALL NODES</option>
+                        <option value="visit">PLACE VISITS ONLY</option>
+                        <option value="activity">MOVEMENT / TRANSIT</option>
+                        <option value="missing">MISSING ADDRESS</option>
+                    </select>
+                    <button id="resetFiltersBtn" class="btn-tactical btn-sm">Reset</button>
+                </div>
+            </div>
+
+            <!-- Tactical Location & Geolocation Matrix Table -->
+            <div id="matrixPanel" class="hud-frame" style="overflow: hidden;">
+                <div class="matrix-scroll">
+                    <table class="forensic-matrix">
+                        <thead>
+                            <tr>
+                                <th style="width: 92px;">Index / Node ID</th>
+                                <th style="min-width: 215px;">Timestamp / Duration</th>
+                                <th style="min-width: 225px;">Location Name (Google Maps)</th>
+                                <th style="min-width: 295px;">Google Maps Address</th>
+                                <th style="min-width: 215px;">Coordinates & Metadata</th>
+                                <th style="width: 145px; text-align: right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="matrixTableBody">
+                            <!-- Forensic rows rendered dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="emptyMatrixState" class="hidden" style="padding: 46px 20px; text-align: center; font-family: var(--font-mono); color: var(--text-secondary);">
+                    NO GEOLOCATION NODES MATCH YOUR CURRENT SEARCH OR DATE RANGE FILTER.
+                </div>
+            </div>
+
+            <!-- Raw JSON Inspector Tab -->
+            <div id="rawJsonPanel" class="hud-frame hidden" style="overflow: hidden;">
+                <div style="padding: 10px 16px; background: rgba(3, 8, 18, 0.95); border-bottom: 1px solid var(--cyan-border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span class="mono" style="font-size: 0.74rem; color: var(--cyan-neon);">RAW JSON FORENSIC STREAM // STEALTH INDENTATION LOCKED</span>
+                        <span id="jsonValidBadge" class="status-pill" style="color: #34d399; border-color: rgba(16,185,129,0.4);">VALID JSON</span>
+                    </div>
+                    <button id="applyRawJsonBtn" class="btn-tactical primary btn-sm">Sync Raw JSON to Matrix</button>
+                </div>
+                <textarea id="rawJsonEditor" class="raw-inspector-area" spellcheck="false"></textarea>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Add / Edit Location Node Modal -->
+    <div id="nodeModal" class="modal-overlay hidden">
+        <div class="modal-dialog">
+            <div class="modal-top">
+                <div>
+                    <h2 id="nodeModalTitle" class="mono" style="font-size: 0.95rem; color: var(--cyan-neon); letter-spacing: 0.06em;">
+                        + ADD NEW LOCATION NODE
+                    </h2>
+                    <p style="font-size: 0.72rem; color: var(--text-secondary); margin-top: 2px;">
+                        Injects clean Google Timeline schema node with zero formatting artifacts.
+                    </p>
+                </div>
+                <button id="closeNodeModalBtn" class="btn-tactical btn-sm">✕</button>
+            </div>
+
+            <form id="nodeModalForm" class="modal-content">
+                <!-- Google Maps URL / Coordinate Auto-Extractor -->
+                <div style="background: rgba(0, 243, 255, 0.06); border: 1px solid var(--cyan-border); border-radius: 6px; padding: 12px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                        <span class="input-label" style="margin: 0;">Extract from Google Maps Link or Lat,Lng</span>
+                        <a id="modalMapsOpenLink" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer" class="pin-link">
+                            Open Google Maps ↗
+                        </a>
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="text" id="pasteMapsUrlInput" class="hud-field" style="flex: 1;" placeholder="Paste Google Maps link (...@32.0836,72.6711) or coordinates...">
+                        <button type="button" id="parseMapsUrlBtn" class="btn-tactical btn-sm primary">Extract</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="input-label">Location Name (According to Google Maps) *</label>
+                    <input type="text" id="inputPlaceName" class="hud-field" style="width: 100%;" required placeholder="e.g. University of Sargodha">
+                </div>
+
+                <div>
+                    <label class="input-label">Google Maps Address *</label>
+                    <input type="text" id="inputFullAddress" class="hud-field" style="width: 100%;" required placeholder="e.g. University Rd, Sargodha, Punjab 40100, Pakistan">
+                </div>
+
+                <div class="grid-two">
+                    <div>
+                        <label class="input-label">Coordinates (Latitude, Longitude)</label>
+                        <div style="display: flex; gap: 6px;">
+                            <input type="text" id="inputLatLng" class="hud-field" style="flex: 1;" placeholder="32.0836000, 72.6711000">
+                            <button type="button" id="lookupLatLngBtn" class="btn-tactical btn-sm" title="Fetch Google Maps Address from Coordinates">Lookup</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="input-label">Semantic / Activity Type</label>
+                        <input type="text" id="inputSemanticType" class="hud-field" style="width: 100%;" placeholder="e.g. INFERRED_WORK, VISIT, IN_PASSENGER_VEHICLE">
+                    </div>
+                </div>
+
+                <div class="grid-two">
+                    <div>
+                        <label class="input-label">Start Time (Arrival)</label>
+                        <input type="datetime-local" id="inputStartTime" class="hud-field" style="width: 100%;">
+                    </div>
+                    <div>
+                        <label class="input-label">End Time (Departure)</label>
+                        <input type="datetime-local" id="inputEndTime" class="hud-field" style="width: 100%;">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="input-label">Google Place ID (Optional)</label>
+                    <input type="text" id="inputPlaceId" class="hud-field" style="width: 100%;" placeholder="e.g. ChIJN1t_tDeuEmsRUsoyG83frY4">
+                </div>
+
+                <div style="padding-top: 12px; border-top: 1px solid var(--cyan-border); display: flex; justify-content: flex-end; gap: 10px;">
+                    <button type="button" id="cancelNodeModalBtn" class="btn-tactical">Cancel</button>
+                    <button type="submit" class="btn-tactical primary">Commit Node to Timeline</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Contact to Admin Modal -->
+    <div id="adminContactModal" class="modal-overlay hidden">
+        <div class="modal-dialog" style="max-width: 540px;">
+            <div class="modal-top">
+                <div>
+                    <h2 class="mono" style="font-size: 0.95rem; color: var(--cyan-neon); letter-spacing: 0.06em;">
+                        CONTACT TO ADMIN // CYBER SQUAD FORGE
+                    </h2>
+                    <p style="font-size: 0.72rem; color: var(--text-secondary); margin-top: 2px;">
+                        Digital Forensics & Geolocation Investigation Assistance Desk
+                    </p>
+                </div>
+                <button id="closeAdminModalBtn" class="btn-tactical btn-sm">✕</button>
+            </div>
+            <div class="modal-content">
+                <div class="admin-contact-card">
+                    <div><span>ORGANIZATION:</span> <strong>CYBER SQUAD FORGE</strong></div>
+                    <div><span>SPECIALIZATION:</span> <strong>Cybersecurity & Digital Forensics Services</strong></div>
+                    <div><span>LEAD DEVELOPER & ADMIN:</span> <strong>Engineer Muhammad Muzammil</strong></div>
+                    <div><span>OPERATIONS HQ:</span> <strong>DHA Nishat Commercial, Karachi, Pakistan</strong></div>
+                    <div><span>INVESTIGATION DESK:</span> <strong>forensics@cybersquadforge.com</strong></div>
+                </div>
+
+                <div>
+                    <label class="input-label">Case / Investigation Inquiry Subject</label>
+                    <input type="text" id="adminSubjectInput" class="hud-field" style="width: 100%;" value="CSF-GEO-INVESTIGATOR // Timeline Forensics Assistance">
+                </div>
+                <div>
+                    <label class="input-label">Investigation Brief / Technical Message</label>
+                    <textarea id="adminMessageInput" class="hud-field" style="width: 100%; height: 95px; resize: vertical;" placeholder="Describe your digital forensics or geolocation timeline investigation query..."></textarea>
+                </div>
+
+                <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding-top: 8px; border-top: 1px solid var(--cyan-border);">
+                    <button type="button" id="copyAdminDetailsBtn" class="btn-tactical btn-sm">Copy Admin Contact Info</button>
+                    <div style="display: flex; gap: 8px;">
+                        <a id="mailtoAdminLink" href="mailto:forensics@cybersquadforge.com?subject=CSF-GEO-INVESTIGATOR%20Forensics%20Inquiry" class="btn-tactical primary btn-sm" style="text-decoration: none;">
+                            Dispatch Email to Admin ↗
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CYBER SQUAD FORGE — Contact to Admin Footer -->
+    <footer class="csf-footer">
+        <div class="footer-inner">
+            <div>
+                <div class="footer-heading">
+                    <span>[ CSF-GEO-INVESTIGATOR ]</span>
+                </div>
+                <p class="footer-text">
+                    A dedicated geolocation timeline analysis and digital forensics workstation engineered by
+                    <strong style="color: var(--cyan-neon);">Engineer Muhammad Muzammil</strong> under
+                    <strong style="color: #fff;">CYBER SQUAD FORGE</strong> — a premier Cybersecurity &amp; Digital Forensics Services Provider. Built to empower investigators, analysts, and legal teams with rapid, verifiable timeline intelligence.
+                </p>
+            </div>
+
+            <div>
+                <div class="footer-heading">
+                    <span>[ CONTACT TO ADMIN // FORENSICS DESK ]</span>
+                </div>
+                <div class="admin-contact-card">
+                    <div><span>ADMIN / ARCHITECT:</span> <strong>Engineer Muhammad Muzammil</strong></div>
+                    <div><span>COMPANY:</span> <strong>CYBER SQUAD FORGE (Cybersecurity &amp; Digital Forensics)</strong></div>
+                    <div><span>HEADQUARTERS:</span> <strong>DHA Nishat Commercial, Karachi, Pakistan</strong></div>
+                    <div><span>SUPPORT EMAIL:</span> <strong>forensics@cybersquadforge.com</strong></div>
+                </div>
+            </div>
+
+            <div>
+                <div class="footer-heading">
+                    <span>[ INVESTIGATION ASSISTANCE ]</span>
+                </div>
+                <p class="footer-text" style="margin-bottom: 12px;">
+                    Need expert assistance with mobile forensics, Google Takeout / Timeline artifact verification, or cyber incident investigation? Connect directly with the Admin desk.
+                </p>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                    <button type="button" id="openAdminContactBtn" class="btn-tactical primary btn-sm">
+                        Contact to Admin
+                    </button>
+                    <button type="button" id="footerCopyContactBtn" class="btn-tactical btn-sm">
+                        Copy Contact Details
+                    </button>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        /**
+         * CSF-GEO-INVESTIGATOR
+         * Engineered by Engineer Muhammad Muzammil — CYBER SQUAD FORGE
+         * Stealth In-Place JSON Geolocation Forensics Engine
+         */
+        const appState = {
+            fileName: 'timeline.json',
+            fileHandle: null,
+            originalRaw: '',
+            originalSnapshot: null,
+            currentData: null,
+            dirty: false,
+            formatLock: {
+                indent: 2,
+                indentLabel: '2 SPACES',
+                lineEnding: '\n',
+                trailingNewline: true
+            },
+            schemaType: 'semanticSegments',
+            nodes: [],
+            editingNodeIdx: null,
+            undoStack: [],
+            undoPointer: -1,
+            geoCache: {}
+        };
+
+        const dom = {
+            ingestionStage: document.getElementById('ingestionStage'),
+            investigationStage: document.getElementById('investigationStage'),
+            dropZone: document.getElementById('dropZone'),
+            fallbackInput: document.getElementById('fallbackInput'),
+            openTimelineBtn: document.getElementById('openTimelineBtn'),
+            heroMountBtn: document.getElementById('heroMountBtn'),
+            demoMountBtn: document.getElementById('demoMountBtn'),
+            addNodeBtn: document.getElementById('addNodeBtn'),
+            saveChangesBtn: document.getElementById('saveChangesBtn'),
+            saveBtnText: document.getElementById('saveBtnText'),
+            undoBtn: document.getElementById('undoBtn'),
+            redoBtn: document.getElementById('redoBtn'),
+            fileLabel: document.getElementById('fileLabel'),
+            statusDot: document.getElementById('statusDot'),
+            dirtyBadge: document.getElementById('dirtyBadge'),
+            writeStatusText: document.getElementById('writeStatusText'),
+            statTotalNodes: document.getElementById('statTotalNodes'),
+            statSchemaLabel: document.getElementById('statSchemaLabel'),
+            statUniquePlaces: document.getElementById('statUniquePlaces'),
+            statBreakdown: document.getElementById('statBreakdown'),
+            statDateSpan: document.getElementById('statDateSpan'),
+            statFormatLock: document.getElementById('statFormatLock'),
+            statSyncStatus: document.getElementById('statSyncStatus'),
+            statUnresolvedCount: document.getElementById('statUnresolvedCount'),
+            tabMatrixBtn: document.getElementById('tabMatrixBtn'),
+            tabRawJsonBtn: document.getElementById('tabRawJsonBtn'),
+            matrixFilterGroup: document.getElementById('matrixFilterGroup'),
+            matrixPanel: document.getElementById('matrixPanel'),
+            rawJsonPanel: document.getElementById('rawJsonPanel'),
+            matrixTableBody: document.getElementById('matrixTableBody'),
+            emptyMatrixState: document.getElementById('emptyMatrixState'),
+            searchFilter: document.getElementById('searchFilter'),
+            startDateFilter: document.getElementById('startDateFilter'),
+            endDateFilter: document.getElementById('endDateFilter'),
+            nodeTypeFilter: document.getElementById('nodeTypeFilter'),
+            resetFiltersBtn: document.getElementById('resetFiltersBtn'),
+            autoResolveAllBtn: document.getElementById('autoResolveAllBtn'),
+            rawJsonEditor: document.getElementById('rawJsonEditor'),
+            jsonValidBadge: document.getElementById('jsonValidBadge'),
+            applyRawJsonBtn: document.getElementById('applyRawJsonBtn'),
+            nodeModal: document.getElementById('nodeModal'),
+            nodeModalTitle: document.getElementById('nodeModalTitle'),
+            nodeModalForm: document.getElementById('nodeModalForm'),
+            closeNodeModalBtn: document.getElementById('closeNodeModalBtn'),
+            cancelNodeModalBtn: document.getElementById('cancelNodeModalBtn'),
+            pasteMapsUrlInput: document.getElementById('pasteMapsUrlInput'),
+            parseMapsUrlBtn: document.getElementById('parseMapsUrlBtn'),
+            modalMapsOpenLink: document.getElementById('modalMapsOpenLink'),
+            inputPlaceName: document.getElementById('inputPlaceName'),
+            inputFullAddress: document.getElementById('inputFullAddress'),
+            inputLatLng: document.getElementById('inputLatLng'),
+            lookupLatLngBtn: document.getElementById('lookupLatLngBtn'),
+            inputSemanticType: document.getElementById('inputSemanticType'),
+            inputStartTime: document.getElementById('inputStartTime'),
+            inputEndTime: document.getElementById('inputEndTime'),
+            inputPlaceId: document.getElementById('inputPlaceId'),
+            adminContactModal: document.getElementById('adminContactModal'),
+            openAdminContactBtn: document.getElementById('openAdminContactBtn'),
+            closeAdminModalBtn: document.getElementById('closeAdminModalBtn'),
+            copyAdminDetailsBtn: document.getElementById('copyAdminDetailsBtn'),
+            footerCopyContactBtn: document.getElementById('footerCopyContactBtn'),
+            adminSubjectInput: document.getElementById('adminSubjectInput'),
+            adminMessageInput: document.getElementById('adminMessageInput'),
+            mailtoAdminLink: document.getElementById('mailtoAdminLink'),
+            toastContainer: document.getElementById('toastContainer')
+        };
+
+        function showToast(message, type = 'info') {
+            const el = document.createElement('div');
+            el.className = `toast-msg ${type}`;
+            el.textContent = message;
+            dom.toastContainer.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => el.remove(), 260);
+            }, 3500);
+        }
+
+        function escapeAttr(val) {
+            if (val === null || val === undefined) return '';
+            return String(val)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function copyTextSafe(text, successMsg) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast(successMsg, 'info');
+        }
+
+        /**
+         * 1. Stealth Format Detection & Serialization (Zero Extra Metadata / Zero Format Drift)
+         */
+        function detectJsonFormat(rawText) {
+            const crlfCount = (rawText.match(/\r\n/g) || []).length;
+            const lfCount = (rawText.match(/(?<!\r)\n/g) || []).length;
+            const lineEnding = crlfCount > lfCount ? '\r\n' : '\n';
+            const trailingNewline = rawText.endsWith('\n');
+
+            const lines = rawText.split(/\r?\n/);
+            let indent = 0;
+            let indentLabel = 'MINIFIED (0)';
+
+            for (let i = 1; i < Math.min(lines.length, 90); i++) {
+                const line = lines[i];
+                if (!line.trim()) continue;
+                const match = line.match(/^([ \t]+)/);
+                if (match) {
+                    const ws = match[1];
+                    if (ws.startsWith('\t')) {
+                        indent = '\t';
+                        indentLabel = 'TAB (\\t)';
+                    } else {
+                        indent = ws.length;
+                        indentLabel = `${ws.length} SPACES`;
+                    }
+                    break;
+                }
+            }
+            return { indent, indentLabel, lineEnding, trailingNewline };
+        }
+
+        function serializePreservingFormat(data) {
+            const { indent, lineEnding, trailingNewline } = appState.formatLock;
+            let output = indent === 0 ? JSON.stringify(data) : JSON.stringify(data, null, indent);
+            if (lineEnding === '\r\n') {
+                output = output.replace(/\n/g, '\r\n');
+            }
+            if (trailingNewline && !output.endsWith('\n')) {
+                output += lineEnding;
+            } else if (!trailingNewline && output.endsWith('\n')) {
+                output = output.replace(/\r?\n$/, '');
+            }
+            return output;
+        }
+
+        /**
+         * 2. Multi-Schema Google Timeline Parser
+         */
+        function extractLatLng(obj) {
+            if (!obj || typeof obj !== 'object') return null;
+            if (typeof obj.latLng === 'string') {
+                const parts = obj.latLng.replace(/°/g, '').split(',').map(s => parseFloat(s.trim()));
+                if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+                    return { lat: parts[0], lng: parts[1] };
+                }
+            }
+            if (typeof obj.latitudeE7 === 'number' && typeof obj.longitudeE7 === 'number') {
+                return { lat: obj.latitudeE7 / 1e7, lng: obj.longitudeE7 / 1e7 };
+            }
+            if (typeof obj.latitude === 'number' && typeof obj.longitude === 'number') {
+                return { lat: obj.latitude, lng: obj.longitude };
+            }
+            return null;
+        }
+
+        function writeLatLngToNode(obj, lat, lng) {
+            if (!obj) return;
+            if (typeof obj.latLng === 'string') {
+                const hasDegree = obj.latLng.includes('°');
+                obj.latLng = hasDegree ? `${lat.toFixed(7)}°, ${lng.toFixed(7)}°` : `${lat.toFixed(7)}, ${lng.toFixed(7)}`;
+            } else if (typeof obj.latitudeE7 === 'number' || typeof obj.longitudeE7 === 'number') {
+                obj.latitudeE7 = Math.round(lat * 1e7);
+                obj.longitudeE7 = Math.round(lng * 1e7);
+            } else if (typeof obj.latitude === 'number' || typeof obj.longitude === 'number') {
+                obj.latitude = lat;
+                obj.longitude = lng;
+            } else {
+                obj.latLng = `${lat.toFixed(7)}°, ${lng.toFixed(7)}°`;
+            }
+        }
+
+        function parseTimelineNodes(root) {
+            const nodes = [];
+            let schemaType = 'generic';
+            let schemaLabel = 'GENERIC LOCATION JSON';
+
+            if (!root || typeof root !== 'object') return { nodes, schemaType, schemaLabel };
+
+            // Format A: Newer On-Device Google Maps Timeline (semanticSegments)
+            if (Array.isArray(root.semanticSegments)) {
+                schemaType = 'semanticSegments';
+                schemaLabel = 'SEMANTIC SEGMENTS (ON-DEVICE)';
+                root.semanticSegments.forEach((seg, arrIdx) => {
+                    if (!seg || typeof seg !== 'object') return;
+                    const startTime = seg.startTime || '';
+                    const endTime = seg.endTime || '';
+
+                    if (seg.visit && seg.visit.topCandidate) {
+                        const tc = seg.visit.topCandidate;
+                        if (!tc.placeLocation || typeof tc.placeLocation !== 'object') {
+                            tc.placeLocation = {};
+                        }
+                        const locNode = tc.placeLocation;
+                        const coords = extractLatLng(locNode);
+                        nodes.push({
+                            idx: nodes.length,
+                            kind: 'visit',
+                            segmentRef: seg,
+                            parentArray: root.semanticSegments,
+                            parentIndex: arrIdx,
+                            locRef: locNode,
+                            metaRef: tc,
+                            nameKey: typeof locNode.placeName === 'string' ? 'placeName' : 'name',
+                            addressKey: typeof locNode.formattedAddress === 'string' ? 'formattedAddress' : 'address',
+                            lat: coords ? coords.lat : null,
+                            lng: coords ? coords.lng : null,
+                            startTime,
+                            endTime,
+                            semanticType: tc.semanticType || 'VISIT',
+                            confidence: tc.probability ?? seg.visit.probability ?? null,
+                            placeId: tc.placeId || locNode.placeId || ''
+                        });
+                    } else if (seg.activity) {
+                        const act = seg.activity;
+                        const startLoc = act.start || act.end || {};
+                        const coords = extractLatLng(startLoc);
+                        nodes.push({
+                            idx: nodes.length,
+                            kind: 'activity',
+                            segmentRef: seg,
+                            parentArray: root.semanticSegments,
+                            parentIndex: arrIdx,
+                            locRef: startLoc,
+                            metaRef: act,
+                            nameKey: 'name',
+                            addressKey: 'address',
+                            lat: coords ? coords.lat : null,
+                            lng: coords ? coords.lng : null,
+                            startTime,
+                            endTime,
+                            semanticType: act.topCandidate?.type || 'ACTIVITY',
+                            confidence: act.topCandidate?.probability ?? act.probability ?? null,
+                            distanceMeters: act.distanceMeters ?? null,
+                            placeId: ''
+                        });
+                    } else if (Array.isArray(seg.timelinePath) && seg.timelinePath.length > 0) {
+                        const firstPt = seg.timelinePath[0];
+                        const coords = extractLatLng(firstPt);
+                        nodes.push({
+                            idx: nodes.length,
+                            kind: 'activity',
+                            segmentRef: seg,
+                            parentArray: root.semanticSegments,
+                            parentIndex: arrIdx,
+                            locRef: firstPt,
+                            metaRef: seg,
+                            nameKey: 'name',
+                            addressKey: 'address',
+                            lat: coords ? coords.lat : null,
+                            lng: coords ? coords.lng : null,
+                            startTime: startTime || firstPt.time || '',
+                            endTime: endTime || seg.timelinePath[seg.timelinePath.length - 1]?.time || '',
+                            semanticType: `TIMELINE_PATH (${seg.timelinePath.length} PTS)`,
+                            confidence: null,
+                            placeId: ''
+                        });
+                    }
+                });
+                return { nodes, schemaType, schemaLabel };
+            }
+
+            // Format B: Google Takeout Semantic Location History (timelineObjects)
+            if (Array.isArray(root.timelineObjects)) {
+                schemaType = 'timelineObjects';
+                schemaLabel = 'GOOGLE TAKEOUT TIMELINEOBJECTS';
+                root.timelineObjects.forEach((obj, arrIdx) => {
+                    if (!obj || typeof obj !== 'object') return;
+                    if (obj.placeVisit) {
+                        const pv = obj.placeVisit;
+                        if (!pv.location || typeof pv.location !== 'object') pv.location = {};
+                        const loc = pv.location;
+                        const coords = extractLatLng(loc);
+                        nodes.push({
+                            idx: nodes.length,
+                            kind: 'visit',
+                            segmentRef: obj,
+                            parentArray: root.timelineObjects,
+                            parentIndex: arrIdx,
+                            locRef: loc,
+                            metaRef: pv,
+                            nameKey: 'name',
+                            addressKey: 'address',
+                            lat: coords ? coords.lat : null,
+                            lng: coords ? coords.lng : null,
+                            startTime: pv.duration?.startTimestamp || '',
+                            endTime: pv.duration?.endTimestamp || '',
+                            semanticType: loc.semanticType || pv.placeConfidence || 'PLACE_VISIT',
+                            confidence: loc.locationConfidence ? loc.locationConfidence / 100 : null,
+                            placeId: loc.placeId || ''
+                        });
+                    } else if (obj.activitySegment) {
+                        const as = obj.activitySegment;
+                        const loc = as.startLocation || as.endLocation || {};
+                        const coords = extractLatLng(loc);
+                        nodes.push({
+                            idx: nodes.length,
+                            kind: 'activity',
+                            segmentRef: obj,
+                            parentArray: root.timelineObjects,
+                            parentIndex: arrIdx,
+                            locRef: loc,
+                            metaRef: as,
+                            nameKey: 'name',
+                            addressKey: 'address',
+                            lat: coords ? coords.lat : null,
+                            lng: coords ? coords.lng : null,
+                            startTime: as.duration?.startTimestamp || '',
+                            endTime: as.duration?.endTimestamp || '',
+                            semanticType: as.activityType || 'ACTIVITY_SEGMENT',
+                            confidence: null,
+                            distanceMeters: as.distance ?? null,
+                            placeId: ''
+                        });
+                    }
+                });
+                return { nodes, schemaType, schemaLabel };
+            }
+
+            // Format C: Raw Records.json (locations array)
+            if (Array.isArray(root.locations)) {
+                schemaType = 'locations';
+                schemaLabel = 'RAW RECORDS.JSON (LOCATIONS)';
+                root.locations.forEach((loc, arrIdx) => {
+                    if (!loc || typeof loc !== 'object') return;
+                    const coords = extractLatLng(loc);
+                    nodes.push({
+                        idx: nodes.length,
+                        kind: 'visit',
+                        segmentRef: loc,
+                        parentArray: root.locations,
+                        parentIndex: arrIdx,
+                        locRef: loc,
+                        metaRef: loc,
+                        nameKey: 'name',
+                        addressKey: 'address',
+                        lat: coords ? coords.lat : null,
+                        lng: coords ? coords.lng : null,
+                        startTime: loc.timestamp || loc.startTime || '',
+                        endTime: loc.endTime || '',
+                        semanticType: loc.activity?.[0]?.activity?.[0]?.type || (loc.accuracy ? `ACC: ${loc.accuracy}m` : 'GPS_POINT'),
+                        confidence: null,
+                        placeId: loc.placeId || ''
+                    });
+                });
+                return { nodes, schemaType, schemaLabel };
+            }
+
+            // Format D: Direct Root Array
+            if (Array.isArray(root)) {
+                schemaType = 'array';
+                schemaLabel = 'DIRECT LOCATION ARRAY';
+                root.forEach((item, arrIdx) => {
+                    if (!item || typeof item !== 'object') return;
+                    const coords = extractLatLng(item);
+                    nodes.push({
+                        idx: nodes.length,
+                        kind: 'visit',
+                        segmentRef: item,
+                        parentArray: root,
+                        parentIndex: arrIdx,
+                        locRef: item,
+                        metaRef: item,
+                        nameKey: typeof item.placeName === 'string' ? 'placeName' : 'name',
+                        addressKey: typeof item.formattedAddress === 'string' ? 'formattedAddress' : 'address',
+                        lat: coords ? coords.lat : null,
+                        lng: coords ? coords.lng : null,
+                        startTime: item.startTime || item.timestamp || '',
+                        endTime: item.endTime || '',
+                        semanticType: item.semanticType || item.type || 'LOCATION',
+                        confidence: null,
+                        placeId: item.placeId || ''
+                    });
+                });
+                return { nodes, schemaType, schemaLabel };
+            }
+
+            return { nodes, schemaType, schemaLabel };
+        }
+
+        /**
+         * Forensic Date / Time & Duration Utilities
+         */
+        function formatForensicTimestamp(iso) {
+            if (!iso) return '—';
+            const d = new Date(iso);
+            if (isNaN(d.getTime())) return iso;
+            return d.toLocaleString(undefined, {
+                year: 'numeric',
+                month: 'short',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }
+
+        function computeDuration(startIso, endIso) {
+            if (!startIso || !endIso) return '';
+            const s = new Date(startIso).getTime();
+            const e = new Date(endIso).getTime();
+            if (isNaN(s) || isNaN(e) || e <= s) return '';
+            const totalMins = Math.round((e - s) / 60000);
+            if (totalMins < 60) return `${totalMins} mins`;
+            const hrs = Math.floor(totalMins / 60);
+            const mins = totalMins % 60;
+            return mins > 0 ? `${hrs}h ${mins}m` : `${hrs}h 0m`;
+        }
+
+        function isoToLocalInput(iso) {
+            if (!iso) return '';
+            const d = new Date(iso);
+            if (isNaN(d.getTime())) return '';
+            const pad = n => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        }
+
+        function localInputToIso(localStr, templateIso = '') {
+            if (!localStr) return '';
+            const d = new Date(localStr);
+            if (isNaN(d.getTime())) return localStr;
+            const tzMatch = templateIso && templateIso.match(/([+-]\d{2}:\d{2})$/);
+            if (tzMatch) return `${localStr}:00.000${tzMatch[1]}`;
+            return d.toISOString();
+        }
+
+        /**
+         * 3. Reverse Geocoding (Resolve Google Maps Address & Place Name from Coordinates)
+         */
+        async function resolveCoordinatesToAddress(lat, lng) {
+            const cacheKey = `${lat.toFixed(5)},${lng.toFixed(5)}`;
+            if (appState.geoCache[cacheKey]) return appState.geoCache[cacheKey];
+
+            const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&zoom=18&addressdetails=1`;
+            const response = await fetch(url, { headers: { 'Accept': 'application/json' } });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const json = await response.json();
+
+            const placeName =
+                json.name ||
+                json.address?.amenity ||
+                json.address?.building ||
+                json.address?.shop ||
+                json.address?.road ||
+                json.address?.suburb ||
+                json.address?.city ||
+                'Pinned Location';
+
+            const address = json.display_name || `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+            const result = { name: placeName, address };
+            appState.geoCache[cacheKey] = result;
+            return result;
+        }
+
+        async function resolveNodeAddress(node, silent = false) {
+            if (node.lat === null || node.lng === null) {
+                if (!silent) showToast('Node lacks coordinates for address resolution.', 'warning');
+                return false;
+            }
+            try {
+                const resolved = await resolveCoordinatesToAddress(node.lat, node.lng);
+                if (!node.locRef[node.addressKey]) node.locRef[node.addressKey] = resolved.address;
+                if (!node.locRef[node.nameKey]) node.locRef[node.nameKey] = resolved.name;
+                if (!silent) {
+                    recordHistoryAndMarkDirty();
+                    refreshAllViews();
+                    showToast(`Resolved: ${resolved.name}`, 'success');
+                }
+                return true;
+            } catch (err) {
+                if (!silent) showToast(`Address lookup error: ${err.message}`, 'error');
+                return false;
+            }
+        }
+
+        dom.autoResolveAllBtn.addEventListener('click', async () => {
+            const missingNodes = appState.nodes.filter(n =>
+                n.lat !== null && n.lng !== null &&
+                (!n.locRef[n.addressKey] || !n.locRef[n.nameKey])
+            );
+
+            if (missingNodes.length === 0) {
+                showToast('All coordinate-bearing nodes already contain Google Maps names & addresses.', 'info');
+                return;
+            }
+
+            const limit = Math.min(missingNodes.length, 25);
+            dom.autoResolveAllBtn.disabled = true;
+            showToast(`Resolving ${limit} missing nodes (rate-safe 1 req/sec)...`, 'info');
+
+            let resolvedCount = 0;
+            for (let i = 0; i < limit; i++) {
+                dom.autoResolveAllBtn.innerHTML = `<span>⚡ Resolving ${i + 1}/${limit}...</span>`;
+                const ok = await resolveNodeAddress(missingNodes[i], true);
+                if (ok) resolvedCount++;
+                if (i < limit - 1) await new Promise(r => setTimeout(r, 1050));
+            }
+
+            dom.autoResolveAllBtn.disabled = false;
+            dom.autoResolveAllBtn.innerHTML = `<span>⚡ Auto-Resolve Missing Addresses</span>`;
+
+            if (resolvedCount > 0) {
+                recordHistoryAndMarkDirty();
+                refreshAllViews();
+                showToast(`Resolved ${resolvedCount} locations! Click "Save Changes" to overwrite original file.`, 'success');
+            } else {
+                showToast('Resolution incomplete. Verify network access.', 'warning');
+            }
+        });
+
+        /**
+         * 4. State Synchronization, Undo/Redo & KPI Telemetry Updates
+         */
+        function mountTimelineData(rawText, fileName, fileHandle = null) {
+            try {
+                const parsed = JSON.parse(rawText);
+                appState.fileName = fileName;
+                appState.fileHandle = fileHandle;
+                appState.originalRaw = rawText;
+                appState.originalSnapshot = JSON.parse(rawText);
+                appState.currentData = parsed;
+                appState.formatLock = detectJsonFormat(rawText);
+                appState.dirty = false;
+                appState.undoStack = [JSON.stringify(parsed)];
+                appState.undoPointer = 0;
+
+                dom.ingestionStage.classList.add('hidden');
+                dom.investigationStage.classList.remove('hidden');
+                dom.addNodeBtn.disabled = false;
+                dom.saveChangesBtn.disabled = false;
+                dom.fileLabel.textContent = `FILE: ${fileName.toUpperCase()}`;
+
+                if (fileHandle) {
+                    dom.statusDot.className = 'dot online';
+                    dom.statSyncStatus.textContent = 'DIRECT DISK LINK';
+                    dom.statSyncStatus.style.color = '#34d399';
+                    dom.writeStatusText.textContent = `IN-PLACE OVERWRITE LOCKED ON "${fileName}" // SAVING UPDATES EXACT ORIGINAL FILE`;
+                } else {
+                    dom.statusDot.className = 'dot fallback';
+                    dom.statSyncStatus.textContent = 'BUFFER MODE';
+                    dom.statSyncStatus.style.color = '#fbbf24';
+                    dom.writeStatusText.textContent = `MEMORY BUFFER ACTIVE // USE CHROME/EDGE "OPEN TIMELINE.JSON" FOR DIRECT DISK OVERWRITE`;
+                }
+
+                refreshAllViews();
+                showToast(`Mounted "${fileName}" into CSF-GEO-INVESTIGATOR.`, 'success');
+            } catch (err) {
+                showToast(`Invalid JSON file: ${err.message}`, 'error');
+            }
+        }
+
+        function recordHistoryAndMarkDirty() {
+            const snap = JSON.stringify(appState.currentData);
+            if (appState.undoStack[appState.undoPointer] !== snap) {
+                appState.undoStack = appState.undoStack.slice(0, appState.undoPointer + 1);
+                appState.undoStack.push(snap);
+                appState.undoPointer = appState.undoStack.length - 1;
+            }
+            appState.dirty = JSON.stringify(appState.currentData) !== JSON.stringify(appState.originalSnapshot);
+            syncDirtyIndicators();
+        }
+
+        function syncDirtyIndicators() {
+            dom.undoBtn.disabled = appState.undoPointer <= 0;
+            dom.redoBtn.disabled = appState.undoPointer >= appState.undoStack.length - 1;
+
+            if (appState.dirty) {
+                dom.dirtyBadge.classList.remove('hidden');
+                dom.saveBtnText.textContent = 'Save Changes *';
+            } else {
+                dom.dirtyBadge.classList.add('hidden');
+                dom.saveBtnText.textContent = 'Save Changes';
+            }
+        }
+
+        dom.undoBtn.addEventListener('click', () => {
+            if (appState.undoPointer > 0) {
+                appState.undoPointer--;
+                appState.currentData = JSON.parse(appState.undoStack[appState.undoPointer]);
+                appState.dirty = JSON.stringify(appState.currentData) !== JSON.stringify(appState.originalSnapshot);
+                refreshAllViews();
+                showToast('Undo applied.', 'info');
+            }
+        });
+
+        dom.redoBtn.addEventListener('click', () => {
+            if (appState.undoPointer < appState.undoStack.length - 1) {
+                appState.undoPointer++;
+                appState.currentData = JSON.parse(appState.undoStack[appState.undoPointer]);
+                appState.dirty = JSON.stringify(appState.currentData) !== JSON.stringify(appState.originalSnapshot);
+                refreshAllViews();
+                showToast('Redo applied.', 'info');
+            }
+        });
+
+        function refreshAllViews() {
+            const { nodes, schemaType, schemaLabel } = parseTimelineNodes(appState.currentData);
+            appState.nodes = nodes;
+            appState.schemaType = schemaType;
+
+            const visitCount = nodes.filter(n => n.kind === 'visit').length;
+            const activityCount = nodes.filter(n => n.kind === 'activity').length;
+            const missingAddrCount = nodes.filter(n => !n.locRef[n.addressKey] || !n.locRef[n.nameKey]).length;
+
+            const uniquePlaceSet = new Set(
+                nodes
+                    .map(n => (n.locRef[n.nameKey] || n.locRef[n.addressKey] || '').trim().toLowerCase())
+                    .filter(Boolean)
+            );
+
+            dom.statTotalNodes.textContent = nodes.length;
+            dom.statSchemaLabel.textContent = `SCHEMA: ${schemaLabel}`;
+            dom.statUniquePlaces.textContent = uniquePlaceSet.size;
+            dom.statBreakdown.textContent = `${visitCount} PLACE VISITS // ${activityCount} TRANSIT SEGMENTS`;
+            dom.statUnresolvedCount.textContent = `${missingAddrCount} NODES MISSING ADDRESS/NAME`;
+            dom.statFormatLock.textContent = `FORMAT: ${appState.formatLock.indentLabel} (${appState.formatLock.lineEnding === '\r\n' ? 'CRLF' : 'LF'})`;
+
+            const validTimes = nodes
+                .map(n => n.startTime ? new Date(n.startTime).getTime() : NaN)
+                .filter(t => !isNaN(t))
+                .sort((a, b) => a - b);
+
+            if (validTimes.length > 0) {
+                const startD = new Date(validTimes[0]).toLocaleDateString(undefined, { month: 'short', day: '2-digit', year: 'numeric' });
+                const endD = new Date(validTimes[validTimes.length - 1]).toLocaleDateString(undefined, { month: 'short', day: '2-digit', year: 'numeric' });
+                dom.statDateSpan.textContent = startD === endD ? startD : `${startD} → ${endD}`;
+            } else {
+                dom.statDateSpan.textContent = 'NO TIMESTAMPS';
+            }
+
+            dom.rawJsonEditor.value = serializePreservingFormat(appState.currentData);
+            dom.jsonValidBadge.textContent = 'VALID JSON';
+            dom.jsonValidBadge.style.color = '#34d399';
+
+            renderForensicMatrix();
+            syncDirtyIndicators();
+        }
+
+        /**
+         * 5. Render Tactical Location & Geolocation Matrix Table
+         */
+        function renderForensicMatrix() {
+            const query = dom.searchFilter.value.trim().toLowerCase();
+            const startDay = dom.startDateFilter.value;
+            const endDay = dom.endDateFilter.value;
+            const typeFilter = dom.nodeTypeFilter.value;
+
+            const filteredNodes = appState.nodes.filter(node => {
+                const nameVal = node.locRef[node.nameKey] || '';
+                const addrVal = node.locRef[node.addressKey] || '';
+                const coordText = node.lat !== null ? `${node.lat.toFixed(6)}, ${node.lng.toFixed(6)}` : '';
+
+                if (typeFilter === 'visit' && node.kind !== 'visit') return false;
+                if (typeFilter === 'activity' && node.kind !== 'activity') return false;
+                if (typeFilter === 'missing' && nameVal && addrVal) return false;
+
+                if (startDay || endDay) {
+                    if (!node.startTime) return false;
+                    const isoDay = new Date(node.startTime).toISOString().slice(0, 10);
+                    if (startDay && isoDay < startDay) return false;
+                    if (endDay && isoDay > endDay) return false;
+                }
+
+                if (query) {
+                    const haystack = `${nameVal} ${addrVal} ${coordText} ${node.placeId} ${node.semanticType} ${node.startTime}`.toLowerCase();
+                    if (!haystack.includes(query)) return false;
+                }
+
+                return true;
+            });
+
+            dom.matrixTableBody.innerHTML = '';
+
+            if (filteredNodes.length === 0) {
+                dom.emptyMatrixState.classList.remove('hidden');
+                return;
+            }
+            dom.emptyMatrixState.classList.add('hidden');
+
+            filteredNodes.forEach(node => {
+                const nameVal = node.locRef[node.nameKey] || '';
+                const addrVal = node.locRef[node.addressKey] || '';
+                const hasCoords = node.lat !== null && node.lng !== null;
+                const coordDisplay = hasCoords ? `${node.lat.toFixed(6)}, ${node.lng.toFixed(6)}` : 'NO COORDINATES';
+                const mapsQuery = encodeURIComponent(hasCoords ? `${node.lat},${node.lng}` : `${nameVal} ${addrVal}`.trim());
+                const mapsPinHref = `https://www.google.com/maps/search/?api=1&query=${mapsQuery}`;
+                const stayDuration = computeDuration(node.startTime, node.endTime);
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>
+                        <div class="mono" style="font-weight: 800; color: var(--cyan-neon); margin-bottom: 5px;">
+                            NODE-${String(node.idx + 1).padStart(3, '0')}
+                        </div>
+                        <span class="node-badge ${node.kind === 'visit' ? 'node-visit' : 'node-activity'}">
+                            ${node.kind === 'visit' ? 'PLACE VISIT' : 'MOVEMENT'}
+                        </span>
+                    </td>
+
+                    <td>
+                        <div class="time-cell">
+                            <div><strong style="color: #e6f4ff;">ARR:</strong> ${escapeAttr(formatForensicTimestamp(node.startTime))}</div>
+                            ${node.endTime ? `<div><strong style="color: #e6f4ff;">DEP:</strong> ${escapeAttr(formatForensicTimestamp(node.endTime))}</div>` : ''}
+                            ${stayDuration ? `<span class="duration-chip">⏱ STAY: ${stayDuration}</span>` : ''}
+                        </div>
+                    </td>
+
+                    <td>
+                        <input type="text" data-col="name" value="${escapeAttr(nameVal)}"
+                            class="inline-editor place-name ${!nameVal ? 'missing' : ''}"
+                            placeholder="Location Name (Google Maps)...">
+                    </td>
+
+                    <td>
+                        <input type="text" data-col="address" value="${escapeAttr(addrVal)}"
+                            class="inline-editor ${!addrVal ? 'missing' : ''}"
+                            placeholder="Full Google Maps Street Address...">
+                        <div class="micro-toolbar">
+                            ${mapsQuery ? `<a href="${mapsPinHref}" target="_blank" rel="noopener noreferrer" class="pin-link">📍 Open in Google Maps ↗</a>` : ''}
+                            ${(!addrVal && hasCoords) ? `<button type="button" class="pin-link resolve-btn" data-action="resolve">⚡ Resolve Address</button>` : ''}
+                        </div>
+                    </td>
+
+                    <td>
+                        <div class="meta-stack">
+                            <div>${escapeAttr(coordDisplay)}</div>
+                            <div style="display: flex; flex-wrap: wrap; gap: 4px;">
+                                ${node.semanticType ? `<span class="meta-tag">${escapeAttr(node.semanticType)}</span>` : ''}
+                                ${node.confidence !== null ? `<span class="meta-tag">${Math.round(node.confidence * 100)}% CONF</span>` : ''}
+                                ${node.distanceMeters ? `<span class="meta-tag">${Math.round(node.distanceMeters)}m</span>` : ''}
+                            </div>
+                            ${hasCoords ? `<button type="button" class="pin-link" style="width: fit-content;" data-action="copyCoords">Copy Coords</button>` : ''}
+                        </div>
+                    </td>
+
+                    <td style="text-align: right;">
+                        <div class="row-btn-group">
+                            <button type="button" class="btn-tactical btn-sm" data-action="edit" title="Edit Full Node">Edit</button>
+                            <button type="button" class="btn-tactical btn-sm" data-action="duplicate" title="Duplicate Node">Dup</button>
+                            <button type="button" class="btn-tactical btn-sm danger" data-action="delete" title="Delete Node">✕</button>
+                        </div>
+                    </td>
+                `;
+
+                // Inline Location Name Edit
+                tr.querySelector('input[data-col="name"]').addEventListener('change', (e) => {
+                    node.locRef[node.nameKey] = e.target.value;
+                    recordHistoryAndMarkDirty();
+                    refreshAllViews();
+                });
+
+                // Inline Google Maps Address Edit
+                tr.querySelector('input[data-col="address"]').addEventListener('change', (e) => {
+                    node.locRef[node.addressKey] = e.target.value;
+                    recordHistoryAndMarkDirty();
+                    refreshAllViews();
+                });
+
+                // Resolve Single Node Address
+                const resolveBtn = tr.querySelector('button[data-action="resolve"]');
+                if (resolveBtn) {
+                    resolveBtn.addEventListener('click', async () => {
+                        resolveBtn.textContent = 'Resolving...';
+                        resolveBtn.disabled = true;
+                        await resolveNodeAddress(node, false);
+                    });
+                }
+
+                // Copy Coords
+                const copyBtn = tr.querySelector('button[data-action="copyCoords"]');
+                if (copyBtn) {
+                    copyBtn.addEventListener('click', () => {
+                        copyTextSafe(`${node.lat.toFixed(7)}, ${node.lng.toFixed(7)}`, `Copied coordinates: ${node.lat.toFixed(6)}, ${node.lng.toFixed(6)}`);
+                    });
+                }
+
+                // Edit Modal
+                tr.querySelector('button[data-action="edit"]').addEventListener('click', () => openNodeEditorModal(node));
+
+                // Duplicate Node
+                tr.querySelector('button[data-action="duplicate"]').addEventListener('click', () => {
+                    if (Array.isArray(node.parentArray) && typeof node.parentIndex === 'number') {
+                        const clone = JSON.parse(JSON.stringify(node.segmentRef));
+                        node.parentArray.splice(node.parentIndex + 1, 0, clone);
+                        recordHistoryAndMarkDirty();
+                        refreshAllViews();
+                        showToast(`Duplicated NODE-${String(node.idx + 1).padStart(3, '0')}.`, 'info');
+                    }
+                });
+
+                // Delete Node
+                tr.querySelector('button[data-action="delete"]').addEventListener('click', () => {
+                    if (Array.isArray(node.parentArray) && typeof node.parentIndex === 'number') {
+                        node.parentArray.splice(node.parentIndex, 1);
+                        recordHistoryAndMarkDirty();
+                        refreshAllViews();
+                        showToast(`Deleted NODE-${String(node.idx + 1).padStart(3, '0')}.`, 'info');
+                    }
+                });
+
+                dom.matrixTableBody.appendChild(tr);
+            });
+        }
+
+        /**
+         * 6. Add / Edit Location Node Modal
+         */
+        function openNodeEditorModal(existingNode = null) {
+            appState.editingNodeIdx = existingNode ? existingNode.idx : null;
+            dom.pasteMapsUrlInput.value = '';
+
+            if (existingNode) {
+                dom.nodeModalTitle.textContent = `EDIT LOCATION NODE-${String(existingNode.idx + 1).padStart(3, '0')}`;
+                dom.inputPlaceName.value = existingNode.locRef[existingNode.nameKey] || '';
+                dom.inputFullAddress.value = existingNode.locRef[existingNode.addressKey] || '';
+                dom.inputLatLng.value = existingNode.lat !== null ? `${existingNode.lat.toFixed(7)}, ${existingNode.lng.toFixed(7)}` : '';
+                dom.inputSemanticType.value = existingNode.semanticType || 'VISIT';
+                dom.inputStartTime.value = isoToLocalInput(existingNode.startTime);
+                dom.inputEndTime.value = isoToLocalInput(existingNode.endTime);
+                dom.inputPlaceId.value = existingNode.placeId || '';
+            } else {
+                dom.nodeModalTitle.textContent = '+ ADD NEW LOCATION NODE';
+                dom.inputPlaceName.value = '';
+                dom.inputFullAddress.value = '';
+                dom.inputLatLng.value = '';
+                dom.inputSemanticType.value = 'VISIT';
+                const nowStr = isoToLocalInput(new Date().toISOString());
+                dom.inputStartTime.value = nowStr;
+                dom.inputEndTime.value = nowStr;
+                dom.inputPlaceId.value = '';
+            }
+
+            syncModalMapsPreview();
+            dom.nodeModal.classList.remove('hidden');
+            dom.inputPlaceName.focus();
+        }
+
+        function syncModalMapsPreview() {
+            const q = encodeURIComponent(dom.inputLatLng.value.trim() || `${dom.inputPlaceName.value} ${dom.inputFullAddress.value}`.trim() || 'Pakistan');
+            dom.modalMapsOpenLink.href = `https://www.google.com/maps/search/?api=1&query=${q}`;
+        }
+
+        dom.inputPlaceName.addEventListener('input', syncModalMapsPreview);
+        dom.inputFullAddress.addEventListener('input', syncModalMapsPreview);
+        dom.inputLatLng.addEventListener('input', syncModalMapsPreview);
+
+        dom.parseMapsUrlBtn.addEventListener('click', () => {
+            const raw = dom.pasteMapsUrlInput.value.trim();
+            if (!raw) return;
+
+            const atMatch = raw.match(/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
+            const qMatch = raw.match(/[?&](?:q|query|ll)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
+            const plainMatch = raw.match(/^(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)$/);
+            const coordsMatch = atMatch || qMatch || plainMatch;
+
+            if (coordsMatch) {
+                dom.inputLatLng.value = `${parseFloat(coordsMatch[1]).toFixed(7)}, ${parseFloat(coordsMatch[2]).toFixed(7)}`;
+                syncModalMapsPreview();
+            }
+
+            const placeMatch = raw.match(/\/maps\/place\/([^/@?]+)/);
+            if (placeMatch && !dom.inputPlaceName.value) {
+                dom.inputPlaceName.value = decodeURIComponent(placeMatch[1].replace(/\+/g, ' '));
+            }
+
+            if (coordsMatch || placeMatch) {
+                showToast('Extracted coordinates/place from Google Maps link!', 'success');
+            } else {
+                showToast('Could not detect coordinates. Paste "lat, lng" directly.', 'warning');
+            }
+        });
+
+        dom.lookupLatLngBtn.addEventListener('click', async () => {
+            const parts = dom.inputLatLng.value.replace(/°/g, '').split(',').map(s => parseFloat(s.trim()));
+            if (parts.length !== 2 || isNaN(parts[0]) || isNaN(parts[1])) {
+                showToast('Enter valid Latitude, Longitude first.', 'warning');
+                return;
+            }
+            dom.lookupLatLngBtn.disabled = true;
+            dom.lookupLatLngBtn.textContent = '...';
+            try {
+                const res = await resolveCoordinatesToAddress(parts[0], parts[1]);
+                if (!dom.inputPlaceName.value) dom.inputPlaceName.value = res.name;
+                dom.inputFullAddress.value = res.address;
+                showToast('Fetched Google Maps address & place name!', 'success');
+            } catch (err) {
+                showToast(`Lookup failed: ${err.message}`, 'error');
+            } finally {
+                dom.lookupLatLngBtn.disabled = false;
+                dom.lookupLatLngBtn.textContent = 'Lookup';
+            }
+        });
+
+        dom.nodeModalForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const placeName = dom.inputPlaceName.value.trim();
+            const fullAddress = dom.inputFullAddress.value.trim();
+            const coordParts = dom.inputLatLng.value.replace(/°/g, '').split(',').map(s => parseFloat(s.trim()));
+            const validCoords = coordParts.length === 2 && !isNaN(coordParts[0]) && !isNaN(coordParts[1]);
+            const semanticType = dom.inputSemanticType.value.trim() || 'VISIT';
+            const placeId = dom.inputPlaceId.value.trim();
+            const startIso = localInputToIso(dom.inputStartTime.value);
+            const endIso = localInputToIso(dom.inputEndTime.value);
+
+            if (appState.editingNodeIdx !== null) {
+                const node = appState.nodes[appState.editingNodeIdx];
+                node.locRef[node.nameKey] = placeName;
+                node.locRef[node.addressKey] = fullAddress;
+                if (validCoords) writeLatLngToNode(node.locRef, coordParts[0], coordParts[1]);
+                if (placeId) node.metaRef.placeId = placeId;
+                if (node.metaRef && 'semanticType' in node.metaRef) node.metaRef.semanticType = semanticType;
+                if (node.segmentRef) {
+                    if (startIso && 'startTime' in node.segmentRef) node.segmentRef.startTime = startIso;
+                    if (endIso && 'endTime' in node.segmentRef) node.segmentRef.endTime = endIso;
+                    if (node.metaRef?.duration) {
+                        if (startIso) node.metaRef.duration.startTimestamp = startIso;
+                        if (endIso) node.metaRef.duration.endTimestamp = endIso;
+                    }
+                }
+                showToast(`Updated NODE-${String(node.idx + 1).padStart(3, '0')}.`, 'success');
+            } else {
+                const locObj = { name: placeName, address: fullAddress };
+                if (validCoords) locObj.latLng = `${coordParts[0].toFixed(7)}°, ${coordParts[1].toFixed(7)}°`;
+                if (placeId) locObj.placeId = placeId;
+
+                if (appState.schemaType === 'semanticSegments' && Array.isArray(appState.currentData.semanticSegments)) {
+                    appState.currentData.semanticSegments.push({
+                        startTime: startIso || new Date().toISOString(),
+                        endTime: endIso || new Date().toISOString(),
+                        visit: {
+                            hierarchyLevel: 0,
+                            probability: 0.98,
+                            topCandidate: {
+                                ...(placeId ? { placeId } : {}),
+                                semanticType,
+                                probability: 0.98,
+                                placeLocation: locObj
+                            }
+                        }
+                    });
+                } else if (appState.schemaType === 'timelineObjects' && Array.isArray(appState.currentData.timelineObjects)) {
+                    const takeoutLoc = { name: placeName, address: fullAddress };
+                    if (validCoords) {
+                        takeoutLoc.latitudeE7 = Math.round(coordParts[0] * 1e7);
+                        takeoutLoc.longitudeE7 = Math.round(coordParts[1] * 1e7);
+                    }
+                    if (placeId) takeoutLoc.placeId = placeId;
+                    appState.currentData.timelineObjects.push({
+                        placeVisit: {
+                            location: takeoutLoc,
+                            duration: {
+                                startTimestamp: startIso || new Date().toISOString(),
+                                endTimestamp: endIso || new Date().toISOString()
+                            }
+                        }
+                    });
+                } else if (appState.schemaType === 'locations' && Array.isArray(appState.currentData.locations)) {
+                    const rawLoc = { name: placeName, address: fullAddress, timestamp: startIso || new Date().toISOString() };
+                    if (validCoords) {
+                        rawLoc.latitudeE7 = Math.round(coordParts[0] * 1e7);
+                        rawLoc.longitudeE7 = Math.round(coordParts[1] * 1e7);
+                    }
+                    appState.currentData.locations.push(rawLoc);
+                } else if (Array.isArray(appState.currentData)) {
+                    appState.currentData.push({
+                        ...locObj,
+                        startTime: startIso || new Date().toISOString(),
+                        endTime: endIso || new Date().toISOString(),
+                        semanticType
+                    });
+                } else {
+                    if (!Array.isArray(appState.currentData.semanticSegments)) appState.currentData.semanticSegments = [];
+                    appState.currentData.semanticSegments.push({
+                        startTime: startIso || new Date().toISOString(),
+                        endTime: endIso || new Date().toISOString(),
+                        visit: { topCandidate: { semanticType, placeLocation: locObj } }
+                    });
+                }
+                showToast('Injected new location node into timeline!', 'success');
+            }
+
+            dom.nodeModal.classList.add('hidden');
+            recordHistoryAndMarkDirty();
+            refreshAllViews();
+        });
+
+        dom.addNodeBtn.addEventListener('click', () => openNodeEditorModal(null));
+        dom.closeNodeModalBtn.addEventListener('click', () => dom.nodeModal.classList.add('hidden'));
+        dom.cancelNodeModalBtn.addEventListener('click', () => dom.nodeModal.classList.add('hidden'));
+
+        /**
+         * 7. File System Access API (Direct Open & In-Place Overwrite Save)
+         */
+        async function triggerOpenTimelineFile() {
+            if ('showOpenFilePicker' in window) {
+                try {
+                    const [handle] = await window.showOpenFilePicker({
+                        types: [{
+                            description: 'Timeline JSON File',
+                            accept: { 'application/json': ['.json'] }
+                        }],
+                        multiple: false
+                    });
+                    const file = await handle.getFile();
+                    const rawText = await file.text();
+                    mountTimelineData(rawText, file.name, handle);
+                    return;
+                } catch (err) {
+                    if (err.name === 'AbortError') return;
+                }
+            }
+            dom.fallbackInput.click();
+        }
+
+        dom.openTimelineBtn.addEventListener('click', triggerOpenTimelineFile);
+        dom.heroMountBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            triggerOpenTimelineFile();
+        });
+        dom.dropZone.addEventListener('click', triggerOpenTimelineFile);
+
+        dom.fallbackInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => mountTimelineData(ev.target.result, file.name, null);
+            reader.readAsText(file);
+            dom.fallbackInput.value = '';
+        });
+
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(evt => {
+            dom.dropZone.addEventListener(evt, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+            });
+        });
+
+        dom.dropZone.addEventListener('drop', (e) => {
+            const file = e.dataTransfer.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (ev) => mountTimelineData(ev.target.result, file.name, null);
+                reader.readAsText(file);
+            }
+        });
+
+        async function saveChangesToOriginalFile() {
+            if (!appState.currentData) return;
+            const formattedJson = serializePreservingFormat(appState.currentData);
+
+            // Primary: Overwrite exact linked FileSystemFileHandle in-place
+            if (appState.fileHandle) {
+                try {
+                    const writable = await appState.fileHandle.createWritable();
+                    await writable.write(formattedJson);
+                    await writable.close();
+
+                    appState.originalRaw = formattedJson;
+                    appState.originalSnapshot = JSON.parse(formattedJson);
+                    appState.dirty = false;
+                    syncDirtyIndicators();
+                    showToast(`SAVED! Original "${appState.fileName}" overwritten in-place (zero new files).`, 'success');
+                    return;
+                } catch (err) {
+                    showToast(`Direct disk write restricted: ${err.message}`, 'error');
+                }
+            }
+
+            // Secondary: Prompt user to select target file once to overwrite directly
+            if ('showSaveFilePicker' in window) {
+                try {
+                    const handle = await window.showSaveFilePicker({
+                        suggestedName: appState.fileName || 'timeline.json',
+                        types: [{
+                            description: 'Timeline JSON File',
+                            accept: { 'application/json': ['.json'] }
+                        }]
+                    });
+                    const writable = await handle.createWritable();
+                    await writable.write(formattedJson);
+                    await writable.close();
+
+                    appState.fileHandle = handle;
+                    appState.fileName = handle.name;
+                    appState.originalRaw = formattedJson;
+                    appState.originalSnapshot = JSON.parse(formattedJson);
+                    appState.dirty = false;
+                    dom.fileLabel.textContent = `FILE: ${appState.fileName.toUpperCase()}`;
+                    dom.statusDot.className = 'dot online';
+                    dom.statSyncStatus.textContent = 'DIRECT DISK LINK';
+                    dom.statSyncStatus.style.color = '#34d399';
+                    syncDirtyIndicators();
+                    showToast(`Linked & overwritten "${appState.fileName}" directly!`, 'success');
+                    return;
+                } catch (err) {
+                    if (err.name === 'AbortError') return;
+                }
+            }
+
+            // Fallback download
+            const blob = new Blob([formattedJson], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = appState.fileName || 'timeline.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Exported timeline.json via fallback download.', 'warning');
+        }
+
+        dom.saveChangesBtn.addEventListener('click', saveChangesToOriginalFile);
+
+        // Keyboard shortcut Ctrl+S
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+                e.preventDefault();
+                if (!dom.saveChangesBtn.disabled) saveChangesToOriginalFile();
+            }
+        });
+
+        // View Tabs
+        dom.tabMatrixBtn.addEventListener('click', () => {
+            dom.tabMatrixBtn.classList.add('active');
+            dom.tabRawJsonBtn.classList.remove('active');
+            dom.matrixPanel.classList.remove('hidden');
+            dom.matrixFilterGroup.classList.remove('hidden');
+            dom.rawJsonPanel.classList.add('hidden');
+        });
+
+        dom.tabRawJsonBtn.addEventListener('click', () => {
+            dom.tabRawJsonBtn.classList.add('active');
+            dom.tabMatrixBtn.classList.remove('active');
+            dom.rawJsonPanel.classList.remove('hidden');
+            dom.matrixPanel.classList.add('hidden');
+            dom.matrixFilterGroup.classList.add('hidden');
+            dom.rawJsonEditor.value = serializePreservingFormat(appState.currentData);
+        });
+
+        dom.rawJsonEditor.addEventListener('input', () => {
+            try {
+                JSON.parse(dom.rawJsonEditor.value);
+                dom.jsonValidBadge.textContent = 'VALID JSON';
+                dom.jsonValidBadge.style.color = '#34d399';
+            } catch {
+                dom.jsonValidBadge.textContent = 'SYNTAX ERROR';
+                dom.jsonValidBadge.style.color = '#fbbf24';
+            }
+        });
+
+        dom.applyRawJsonBtn.addEventListener('click', () => {
+            try {
+                appState.currentData = JSON.parse(dom.rawJsonEditor.value);
+                recordHistoryAndMarkDirty();
+                refreshAllViews();
+                showToast('Raw JSON changes synced to Tactical Matrix.', 'success');
+            } catch (err) {
+                showToast(`JSON Syntax Error: ${err.message}`, 'error');
+            }
+        });
+
+        // Filter Listeners
+        dom.searchFilter.addEventListener('input', renderForensicMatrix);
+        dom.startDateFilter.addEventListener('change', renderForensicMatrix);
+        dom.endDateFilter.addEventListener('change', renderForensicMatrix);
+        dom.nodeTypeFilter.addEventListener('change', renderForensicMatrix);
+        dom.resetFiltersBtn.addEventListener('click', () => {
+            dom.searchFilter.value = '';
+            dom.startDateFilter.value = '';
+            dom.endDateFilter.value = '';
+            dom.nodeTypeFilter.value = 'all';
+            renderForensicMatrix();
+        });
+
+        // Contact to Admin Modal & Footer Actions
+        const ADMIN_CONTACT_TEXT = `CYBER SQUAD FORGE — Cybersecurity & Digital Forensics Services
+Software: CSF-GEO-INVESTIGATOR
+Admin & Lead Developer: Engineer Muhammad Muzammil
+Headquarters: DHA Nishat Commercial, Karachi, Pakistan
+Email: forensics@cybersquadforge.com`;
+
+        dom.openAdminContactBtn.addEventListener('click', () => {
+            dom.adminContactModal.classList.remove('hidden');
+        });
+        dom.closeAdminModalBtn.addEventListener('click', () => {
+            dom.adminContactModal.classList.add('hidden');
+        });
+        dom.copyAdminDetailsBtn.addEventListener('click', () => {
+            copyTextSafe(ADMIN_CONTACT_TEXT, 'Copied Cyber Squad Forge Admin contact details!');
+        });
+        dom.footerCopyContactBtn.addEventListener('click', () => {
+            copyTextSafe(ADMIN_CONTACT_TEXT, 'Copied Cyber Squad Forge Admin contact details!');
+        });
+
+        function updateMailtoHref() {
+            const subj = encodeURIComponent(dom.adminSubjectInput.value.trim() || 'CSF-GEO-INVESTIGATOR Forensics Inquiry');
+            const body = encodeURIComponent(dom.adminMessageInput.value.trim());
+            dom.mailtoAdminLink.href = `mailto:forensics@cybersquadforge.com?subject=${subj}&body=${body}`;
+        }
+        dom.adminSubjectInput.addEventListener('input', updateMailtoHref);
+        dom.adminMessageInput.addEventListener('input', updateMailtoHref);
+
+        // Forensic Sample Data Loader
+        dom.demoMountBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const sampleTimeline = `{
+  "semanticSegments": [
+    {
+      "startTime": "2026-12-29T09:00:00.000+05:00",
+      "endTime": "2026-12-29T13:15:00.000+05:00",
+      "visit": {
+        "hierarchyLevel": 0,
+        "probability": 0.97,
+        "topCandidate": {
+          "placeId": "ChIJN1t_tDeuEmsRUsoyG83frY4",
+          "semanticType": "INFERRED_WORK",
+          "probability": 0.95,
+          "placeLocation": {
+            "latLng": "24.8051000°, 67.0708000°",
+            "name": "Cyber Squad Forge — Forensics Lab",
+            "address": "Nishat Commercial Area, Phase 6 DHA, Karachi, Sindh, Pakistan"
+          }
+        }
+      }
+    },
+    {
+      "startTime": "2026-12-29T13:20:00.000+05:00",
+      "endTime": "2026-12-29T13:55:00.000+05:00",
+      "activity": {
+        "distanceMeters": 6840,
+        "start": {
+          "latLng": "24.8051000°, 67.0708000°"
+        },
+        "end": {
+          "latLng": "32.0836000°, 72.6711000°"
+        },
+        "topCandidate": {
+          "type": "IN_PASSENGER_VEHICLE",
+          "probability": 0.92
+        }
+      }
+    },
+    {
+      "startTime": "2026-12-29T14:00:00.000+05:00",
+      "endTime": "2026-12-29T17:30:00.000+05:00",
+      "visit": {
+        "hierarchyLevel": 0,
+        "probability": 0.94,
+        "topCandidate": {
+          "placeId": "ChIJrTLr-GyuEmsRBfy61i59si0",
+          "semanticType": "VISIT",
+          "probability": 0.91,
+          "placeLocation": {
+            "latLng": "32.0836000°, 72.6711000°",
+            "name": "University of Sargodha",
+            "address": "University Rd, Sargodha, Punjab 40100, Pakistan"
+          }
+        }
+      }
+    }
+  ]
+}
+`;
+            mountTimelineData(sampleTimeline, 'timeline.json', null);
+        });
+    </script>
+</body>
+</html>
