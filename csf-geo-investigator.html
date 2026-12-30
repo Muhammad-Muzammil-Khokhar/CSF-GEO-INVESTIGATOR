@@ -2462,9 +2462,9 @@
         // Contact to Admin Modal & Footer Actions
         const ADMIN_CONTACT_TEXT = `CYBER SQUAD FORGE — Cybersecurity & Digital Forensics Services
 Software: CSF-GEO-INVESTIGATOR
-Admin & Lead Developer: Engineer Muhammad Muzammil
+Admin & Lead Developer: Engineer Muhammad Muzammil Khokhar 
 Headquarters: DHA Nishat Commercial, Karachi, Pakistan
-Email: forensics@cybersquadforge.com`;
+Email: cybersquadforge@gmail.com`;
 
         dom.openAdminContactBtn.addEventListener('click', () => {
             dom.adminContactModal.classList.remove('hidden');
@@ -2482,7 +2482,7 @@ Email: forensics@cybersquadforge.com`;
         function updateMailtoHref() {
             const subj = encodeURIComponent(dom.adminSubjectInput.value.trim() || 'CSF-GEO-INVESTIGATOR Forensics Inquiry');
             const body = encodeURIComponent(dom.adminMessageInput.value.trim());
-            dom.mailtoAdminLink.href = `mailto:forensics@cybersquadforge.com?subject=${subj}&body=${body}`;
+            dom.mailtoAdminLink.href = `mailto:cybersquadforge@gmail.com?subject=${subj}&body=${body}`;
         }
         dom.adminSubjectInput.addEventListener('input', updateMailtoHref);
         dom.adminMessageInput.addEventListener('input', updateMailtoHref);
